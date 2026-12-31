@@ -1,0 +1,46 @@
+---
+import HubPage from "@/components/content/HubPage.astro";
+
+const cards = [
+  {
+    title: "Start with what you have",
+    body: "Check your hardware, internet, backups, and support plan before buying a server or a new platform.",
+    href: "/build-it#hardware",
+    link: "See the starter hardware card",
+  },
+  {
+    title: "Build a small test",
+    body: "Map one workflow, try it with sample records, and write down setup and maintenance tasks before moving real data.",
+    href: "/learn-it",
+    link: "Learn the basics",
+  },
+  {
+    title: "Keep the exit visible",
+    body: "Ask for a written scope, clear costs, and a handover plan. We do not push one vendor after one call.",
+    href: "/assessment",
+    link: "Explore assessments",
+  },
+];
+---
+
+<HubPage
+  kind="build"
+  title="Build it"
+  description="Try open source with a small, reversible project. Self-hosting means your team runs the service and plans for backups, updates, and support."
+  cards={cards}
+  nextHref="https://discord.gg/KmsPh5h5Fk"
+  nextLabel="Ask the community on Discord"
+>
+  <section id="hardware" class="pt-6">
+    <article class="mx-auto max-w-3xl rounded-2xl border border-primary/20 bg-bg-secondary p-5 dark:bg-bg-secondary-dark">
+      <h2 class="font-brand text-2xl text-neutral-900 dark:text-white">
+        Starter hardware card
+      </h2>
+      <p class="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
+        Start with a spare computer only after checking its age, memory, storage,
+        power use, backup plan, and who will maintain it. Requirements depend on
+        the software and the number of users.
+      </p>
+    </article>
+  </section>
+</HubPage>

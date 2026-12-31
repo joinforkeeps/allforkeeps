@@ -1,0 +1,27 @@
+---
+import { supportedLocales } from "@/i18n/dictionaries";
+import { siteCopy } from "@/i18n/site-copy";
+import { localeHref } from "@/i18n/routing";
+
+interface Props {
+  kind: "learn" | "build" | "keep";
+}
+
+const { kind } = Astro.props;
+const locale =
+  supportedLocales.find((item) => item === Astro.currentLocale) ?? "en-GB";
+const ui = siteCopy[locale].ui;
+const hubs = {
+  learn: { label: ui.learnIt, href: "/learn-it" },
+  build: { label: ui.buildIt, href: "/build-it" },
+  keep: { label: ui.keepIt, href: "/keep-it" },
+};
+const hub = hubs[kind];
+---
+
+<a
+  href={localeHref(hub.href, locale)}
+  class="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary transition hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:text-primary-light"
+>
+  {hub.label}
+</a>

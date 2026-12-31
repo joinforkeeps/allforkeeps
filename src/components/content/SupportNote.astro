@@ -4,13 +4,21 @@ interface Props {
 }
 
 const { compact = false } = Astro.props;
+import { supportedLocales } from "@/i18n/dictionaries";
+import { siteCopy } from "@/i18n/site-copy";
+import { localeHref } from "@/i18n/routing";
+const locale =
+  supportedLocales.find((item) => item === Astro.currentLocale) ?? "en-GB";
+const ui = siteCopy[locale].ui;
 ---
 
 <aside class={`support-note ${compact ? "support-note-compact" : ""}`}>
-  <h2>Support our Work</h2>
-  <p>We keep the guides free. Tips help us publish more.</p>
-  <a href="/support" data-umami-event="supportOptions">
-    Contact Support
+  <h2>{ui.supportTitle}</h2>
+  <p>{ui.supportBody}</p>
+  <p>{ui.supportNotCharity}</p>
+  <p>{ui.supportTeam}</p>
+  <a href={localeHref("/support", locale)} data-umami-event="supportOptions">
+    {ui.supportLink}
   </a>
 </aside>
 

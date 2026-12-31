@@ -24,59 +24,56 @@ function applyTheme(isDark, persist = false) {
 	}
 }
 
+const stickyClasses = [
+	"shadow-[0px_1px_4px_0_rgba(25,33,61,0.06)]",
+	"rounded-[20px]",
+	"bg-[#ffffff]/65",
+	"border-[#ffffff]/65",
+	"dark:border-neutral-600/40",
+	"dark:bg-neutral-900/60",
+	"backdrop-blur-2xl",
+	"backdrop-brightness-120",
+];
+
+const plainClasses = [
+	"shadow-none",
+	"border-transparent",
+	"rounded-none",
+	"bg-transparent",
+];
+
+function updateHeader() {
+	const header = document.getElementById("header");
+	const container = header?.firstElementChild;
+	if (!container) return;
+
+	const isSticky = window.scrollY > 48;
+	container.classList.remove(...(isSticky ? plainClasses : stickyClasses));
+	container.classList.add(...(isSticky ? stickyClasses : plainClasses));
+}
+
+window.addEventListener("scroll", updateHeader, { passive: true });
+
+let aosInitialized = false;
+
 function initSite() {
 	applyTheme(readSavedTheme());
 
-	const themeToggle = document.getElementById("darkToggle");
+	for (const themeToggle of [
+		document.getElementById("darkToggle"),
+		document.getElementById("darkToggleMobile"),
+	]) {
+		if (!themeToggle || themeToggle.dataset.themeBound) continue;
 
-	if (themeToggle && !themeToggle.dataset.themeBound) {
 		themeToggle.dataset.themeBound = "true";
-
 		themeToggle.addEventListener("click", () => {
-			applyTheme(
-				!document.documentElement.classList.contains("dark"),
-				true,
-			);
+			const scrollY = window.scrollY;
+			applyTheme(!document.documentElement.classList.contains("dark"), true);
+			window.scrollTo(0, scrollY);
 		});
 	}
 
-	const header = document.getElementById("header");
-	const container = header?.firstElementChild;
-
-	const stickyClasses = [
-		"shadow-[0px_1px_4px_0_rgba(25,33,61,0.06)]",
-		"rounded-[20px]",
-		"bg-[#ffffff]/65",
-		"border-[#ffffff]/65",
-		"dark:border-neutral-600/40",
-		"dark:bg-neutral-900/60",
-		"backdrop-blur-2xl",
-		"backdrop-brightness-120",
-	];
-
-	const plainClasses = [
-		"shadow-none",
-		"border-transparent",
-		"rounded-none",
-		"bg-transparent",
-	];
-
-	function updateHeader() {
-		if (!container) return;
-
-		const isSticky = window.scrollY > 48;
-
-		container.classList.remove(
-			...(isSticky ? plainClasses : stickyClasses),
-		);
-
-		container.classList.add(
-			...(isSticky ? stickyClasses : plainClasses),
-		);
-	}
-
 	updateHeader();
-	window.addEventListener("scroll", updateHeader, { passive: true });
 
 	for (const link of document.querySelectorAll("#menu a")) {
 		if (link.pathname === window.location.pathname) {
@@ -85,15 +82,20 @@ function initSite() {
 		}
 	}
 
-	AOS.init({
-		duration: 400,
-		easing: "ease-out-cubic",
-		once: true,
-		offset: 20,
-		delay: 0,
-		disable: () =>
-			window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-	});
+	if (aosInitialized) {
+		AOS.refreshHard();
+	} else {
+		AOS.init({
+			duration: 400,
+			easing: "ease-out-cubic",
+			once: true,
+			offset: 20,
+			delay: 0,
+			disable: () =>
+			  window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+		});
+		aosInitialized = true;
+	}
 }
 
 if (document.readyState === "loading") {
@@ -101,3 +103,5 @@ if (document.readyState === "loading") {
 } else {
 	initSite();
 }
+
+document.addEventListener("astro:page-load", initSite);

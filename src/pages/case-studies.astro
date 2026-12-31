@@ -1,0 +1,84 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PageHeader from "@/components/elements/PageHeader.astro";
+import { illustrativeCaseStudies } from "@/data/illustrative-case-studies";
+type ScenarioPhase =
+  (typeof illustrativeCaseStudies)[number]["phases"][number];
+---
+
+<Layout
+  title="Case Studies"
+  description="Nonprofit technology paths showing what a practical assessment looks like."
+>
+  <main class="site-container py-8 md:py-12">
+    <PageHeader
+      title="Case Studies"
+      description="Practical paths for nonprofit teams choosing, building, and keeping their tools."
+    />
+    <div class="mx-auto mt-8 grid max-w-5xl gap-5">
+      {illustrativeCaseStudies.map((scenario) => (
+        <article
+          id={scenario.id}
+          class="scroll-mt-24 rounded-2xl border border-primary/20 bg-white/80 p-5 shadow-sm dark:bg-bg-secondary-dark md:p-7"
+        >
+          <img
+            src={scenario.image}
+            alt={scenario.imageAlt}
+            loading="lazy"
+            class="h-56 w-full rounded-xl object-cover"
+          />
+          <p class="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+            Assessment path
+          </p>
+          <h2 class="mt-2 font-brand text-2xl text-neutral-900 dark:text-white md:text-3xl">
+            {scenario.name}
+          </h2>
+          <p class="mt-3 max-w-3xl leading-7 text-neutral-700 dark:text-neutral-200">
+            {scenario.context}
+          </p>
+          <dl class="mt-4 grid gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-primary/10 p-3">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-primary">Location</dt>
+              <dd class="mt-1 text-sm text-neutral-700 dark:text-neutral-200">{scenario.location}</dd>
+            </div>
+            <div class="rounded-xl border border-primary/10 p-3">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-primary">Team</dt>
+              <dd class="mt-1 text-sm text-neutral-700 dark:text-neutral-200">{scenario.size}</dd>
+            </div>
+            <div class="rounded-xl border border-primary/10 p-3">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-primary">Who they serve</dt>
+              <dd class="mt-1 text-sm text-neutral-700 dark:text-neutral-200">{scenario.audience}</dd>
+            </div>
+          </dl>
+          <div class="mt-5 grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+            <section>
+              <h3 class="font-semibold text-neutral-900 dark:text-white">
+                Starting point
+              </h3>
+              <p class="mt-2 leading-7 text-neutral-700 dark:text-neutral-200">
+                {scenario.startingPoint}
+              </p>
+            </section>
+            <section>
+              <h3 class="font-semibold text-neutral-900 dark:text-white">
+                Assessment path
+              </h3>
+              <ol class="mt-2 grid gap-3">
+                {scenario.phases.map((phase: ScenarioPhase) => (
+                  <li class="rounded-xl border border-primary/10 p-4">
+                    <h4 class="font-semibold text-neutral-900 dark:text-white">
+                      {phase.title}
+                    </h4>
+                    <p class="mt-1 leading-6 text-neutral-700 dark:text-neutral-200">
+                      {phase.detail}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
+        </article>
+      ))}
+    </div>
+  </main>
+</Layout>

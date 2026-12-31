@@ -49,14 +49,7 @@ const courses = [
   {
     number: "Course 2",
     title: "Twenty CRM",
-    detail: `Planned for December 1 · ${formatCoursePrice(pricingConfig.coursePriceUsd)} one time · registration is not open.`,
-    status: "Coming December 1",
-  },
-  {
-    number: "Course 3",
-    title: "Donor technology",
-    detail: "A future course about choosing tools for nonprofit donor work.",
-    status: "Coming soon",
+    detail: `${formatCoursePrice(pricingConfig.coursePriceUsd)} one time.`,
   },
 ];
 ---
@@ -89,7 +82,7 @@ const courses = [
 
     <section class="fk-start-feature" aria-labelledby="fk-start-title">
       <div class="fk-start-feature-copy">
-        <p class="fk-start-label">MISSION 00 / START HERE</p>
+        <p class="fk-start-label">THE INTRODUCTION / FIRST DOOR</p>
         <h2 id="fk-start-title">The first room is a practice room.</h2>
         <p>
           Learn about open-source software and self-hosting without putting
@@ -101,13 +94,13 @@ const courses = [
         </blockquote>
         <a
           class="fk-start-link"
-          href="/start"
+          href="/enter-the-dungeon"
           data-umami-event="startIntroduction"
         >
           Read the free introduction <span aria-hidden="true">→</span>
         </a>
       </div>
-      <div class="fk-start-facts" aria-label="START mission facts">
+      <div class="fk-start-facts" aria-label="Introduction mission facts">
         <div>
           <strong>3</strong>
           <span>learning checkpoints</span>
@@ -146,9 +139,6 @@ const courses = [
             <p class="mt-2 min-h-12 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
               {course.detail}
             </p>
-            <span class="mt-4 inline-flex rounded-full border border-dashboard-orange/30 bg-dashboard-orange/10 px-3 py-1 text-xs font-semibold text-dashboard-orange">
-              {course.status}
-            </span>
           </article>
         ))}
       </div>

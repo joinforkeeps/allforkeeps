@@ -1,0 +1,45 @@
+---
+import HubPage from "@/components/content/HubPage.astro";
+import ForKeepsSocials from "@/components/sections/ForKeepsSocials.astro";
+import HubTag from "@/components/content/HubTag.astro";
+
+const cards = [
+  {
+    title: "Follow along",
+    body: "Find the public For Keeps accounts and see what we are building.",
+    href: "#socials",
+    link: "See the social links",
+  },
+  {
+    title: "Join the list",
+    body: "Get practical notes and the occasional behind-the-scenes dispatch.",
+    href: "https://news.allforkeeps.com/subscription/form",
+    link: "Join the mailing list",
+  },
+  {
+    title: "Support the work",
+    body: "Optional tips help keep public guides free. They go to All For Keeps LLC, not a charity.",
+    href: "/support",
+    link: "See support options",
+  },
+];
+---
+
+<HubPage
+  kind="keep"
+  title="Keep it"
+  description="Stay connected, share what works, and help keep useful guides open to everyone."
+  cards={cards}
+  nextHref="/case-studies"
+  nextLabel="Read the case studies"
+>
+<section id="socials" class="site-container pb-8">
+  <div class="mx-auto mb-4 max-w-3xl text-center">
+    <HubTag kind="keep" />
+    <h2 class="mt-2 font-brand text-3xl text-neutral-900 dark:text-white">
+      Find us around the web
+    </h2>
+  </div>
+  <ForKeepsSocials />
+</section>
+</HubPage>

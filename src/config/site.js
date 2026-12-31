@@ -1,10 +1,10 @@
 const SITE_URL = import.meta.env.PUBLIC_SITE_URL || "https://allforkeeps.com";
 import socials from "../data/for-keeps-socials.json";
 import { pricingConfig } from "./pricing.ts";
-const assessmentSurveyUrl =
-  import.meta.env.PUBLIC_FORMBRICKS_SURVEY_URL?.trim() || "";
-if (assessmentSurveyUrl && new URL(assessmentSurveyUrl).protocol !== "https:") {
-  throw new Error("PUBLIC_FORMBRICKS_SURVEY_URL must be an HTTPS share URL.");
+import { publicLinks } from "./links.ts";
+const siteFeedbackUrl = publicLinks.siteFeedback;
+if (siteFeedbackUrl && new URL(siteFeedbackUrl).protocol !== "https:") {
+  throw new Error("The Formbricks feedback URL must be an HTTPS share URL.");
 }
 
 export const serviceLinks = {
@@ -12,14 +12,15 @@ export const serviceLinks = {
   learning: pricingConfig.links.learning,
   shop: pricingConfig.links.shop,
   assessment: pricingConfig.links.assessment,
-  assessmentSurvey: assessmentSurveyUrl,
-  enterDungeon: pricingConfig.links.learning,
+  siteFeedback: siteFeedbackUrl,
+  enterDungeon: "/enter-the-dungeon",
+  docuseal: publicLinks.docuseal,
 };
 export const teamClaim =
-  "We are an independent eLearning studio with more than 10 years of experience helping individuals and nonprofit organisations make the most of opensource technology.";
+  "We are a small team of nonprofit technology consultants with real experience";
 export const teamClaimTeam =
-  "We are a small team of nonprofit technology consultants with insider experience.";
-export const teamClaimMode = "independent";
+  "We are a small team of nonprofit technology consultants with real experience. We help teams choose tools, plan the work, and keep a clear exit.";
+export const teamClaimMode = "team";
 const selectedTeamClaim =
   teamClaimMode === "team" ? teamClaimTeam : teamClaim;
 const xProfile = socials.find((social) => social.name === "X" || social.name === "Twitter");

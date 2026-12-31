@@ -11,6 +11,14 @@ export default defineConfig({
   base: '/',
   envPrefix: 'PUBLIC_',
 
+  i18n: {
+    defaultLocale: 'en-GB',
+    locales: ['en-GB', 'en-US', 'es-MX', 'es-ES', 'fr', 'fr-CA'],
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
+
   server: {
     port: 5200,
   },

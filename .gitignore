@@ -37,3 +37,11 @@ Thumbs.db
 *.tmp
 *.temp
 .cache/
+*Zone.Identifier
+
+# Local tooling and unpublished handoff notes
+.mcp.json
+.github/**/handoff*
+.github/**/prompt*
+.github/**/*handoff*.md
+.github/**/*prompt*.md

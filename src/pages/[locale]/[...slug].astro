@@ -1,0 +1,22 @@
+---
+import TranslatedPage from "@/components/content/TranslatedPage.astro";
+import { localizedRoutes } from "@/i18n/site-copy";
+import type { SiteLocale } from "@/i18n/dictionaries";
+
+export function getStaticPaths() {
+  const locales: SiteLocale[] = ["en-US", "es-MX", "es-ES", "fr", "fr-CA"];
+  return locales.flatMap((locale) =>
+    localizedRoutes.map((path) => ({
+      params: {
+        locale,
+        slug: path.replace(/^\/+|\/+$/g, "") || undefined,
+      },
+      props: { locale, path },
+    })),
+  );
+}
+
+const { locale, path } = Astro.props as { locale: SiteLocale; path: string };
+---
+
+<TranslatedPage locale={locale} path={path} />

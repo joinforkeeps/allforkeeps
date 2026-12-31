@@ -1,5 +1,10 @@
 ---
 import { siteConfig } from '@/config/site.js';
+import {
+  localizedHomePaths,
+  supportedLocales,
+  type SiteLocale,
+} from '@/i18n/dictionaries';
 export interface Props {
   title?: string;
   description?: string;
@@ -8,41 +13,68 @@ export interface Props {
   ogImage?: string;
   twitterHandle?: string;
   noindex?: boolean;
+  localizedHome?: boolean;
 }
 
+const currentLocale =
+  supportedLocales.find((locale) => locale === Astro.currentLocale) ?? "en-GB";
+const canonicalUrl = new URL(Astro.url.pathname, siteConfig.url).href;
 const {
   title,
   description,
   keywords = "",
-  url = siteConfig.url, //
-  ogImage = "/og.jpg",
-  twitterHandle = siteConfig.social.twitterName || '',
+  url = canonicalUrl, //
+  ogImage = siteConfig.meta.image,
+  twitterHandle = siteConfig.meta.twitterHandle || "",
   noindex = false,
+  localizedHome = false,
 } = Astro.props;
+const absoluteOgImage = new URL(ogImage, siteConfig.url).href;
+const localizedHomeRoutes = new Set(Object.values(localizedHomePaths));
+const hasLocalizedHomeAlternates =
+  localizedHome ||
+  localizedHomeRoutes.has(Astro.url.pathname) ||
+  localizedHomeRoutes.has(`${Astro.url.pathname.replace(/\/?$/, "/")}`);
+const alternateLocales = supportedLocales.filter(
+  (locale) => locale !== currentLocale,
+);
 ---
 
 <!-- Meta Tags -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="icon" type="image/svg+xml" href="/favicon.png" />
+<link rel="icon" type="image/png" href={siteConfig.meta.favicon} />
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="keywords" content={keywords} />
 <meta name="author" content={siteConfig.author} />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
+<link rel="canonical" href={url} />
+{hasLocalizedHomeAlternates &&
+  supportedLocales.map((locale: SiteLocale) => (
+    <link
+      rel="alternate"
+      hreflang={locale}
+      href={new URL(localizedHomePaths[locale], siteConfig.url).href}
+    />
+  ))}
 
 <!-- Open Graph Tags -->
 <meta property="og:type" content="website" />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={url} />
-<meta property="og:image" content={ogImage} />
-<meta property="og:site_name" content={title} />
+<meta property="og:image" content={absoluteOgImage} />
+<meta property="og:site_name" content={siteConfig.title} />
+<meta property="og:locale" content={currentLocale.replace("-", "_")} />
+{alternateLocales.map((locale) => (
+  <meta property="og:locale:alternate" content={locale.replace("-", "_")} />
+))}
 
 <!-- Twitter Meta Tags -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
-<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image" content={absoluteOgImage} />
 <meta name="twitter:site" content={twitterHandle} />
 <meta name="twitter:creator" content={twitterHandle} />

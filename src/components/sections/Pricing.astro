@@ -4,6 +4,8 @@ import SectionHeader from "@/components/elements/SectionHeader.astro";
 import { membershipConfig } from "@/config/membership";
 import { formatCoursePrice, pricingConfig } from "@/config/pricing";
 import { siteConfig } from "@/config/site.js";
+import { publicLinks } from "@/config/links";
+import SupportNote from "@/components/content/SupportNote.astro";
 
 interface Props {
   title?: string;
@@ -61,13 +63,13 @@ const membershipPrice = formatCoursePrice(membershipConfig.costUsd);
     </article>
 
     <article
-      class="relative flex flex-col rounded-2xl border-2 border-rose-700 bg-gradient-to-b from-rose-50/80 via-white/95 to-logo-green/5 p-5 shadow-[0_12px_36px_rgba(127,29,29,0.16)] dark:border-rose-500 dark:from-rose-950/45 dark:via-bg-secondary-dark dark:to-logo-green/10 md:-translate-y-1 md:p-6"
+      class="relative flex flex-col rounded-2xl border-2 border-[#9f3f0b] bg-gradient-to-b from-orange-50 via-white/95 to-logo-green/5 p-5 shadow-[0_12px_36px_rgba(127,52,15,0.2)] dark:border-[#ffb36b] dark:from-orange-950/25 dark:via-bg-secondary-dark dark:to-logo-green/10 md:-translate-y-1 md:p-6"
       data-feature="highlighted-member-card"
     >
-      <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-rose-800 px-3 py-1 text-xs font-bold text-white dark:bg-rose-600">
+      <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#9f3f0b] px-3 py-1 text-xs font-bold text-white">
         Best value
       </span>
-      <p class="mt-2 text-xs font-semibold uppercase tracking-wide text-rose-800 dark:text-rose-300">
+      <p class="mt-2 text-xs font-semibold uppercase tracking-wide text-[#9f3f0b] dark:text-[#ffb36b]">
         Free membership
       </p>
       <h3 class="mt-2 text-xl font-semibold text-neutral-900 dark:text-white">
@@ -94,10 +96,16 @@ const membershipPrice = formatCoursePrice(membershipConfig.costUsd);
         Early access starts {membershipConfig.earlyAccessDays} days before each
         course release
       </p>
+      <a
+        class="mb-4 text-sm font-semibold text-[#9f3f0b] underline underline-offset-4 dark:text-[#ffb36b]"
+        href={publicLinks.discordInvite}
+      >
+        Community
+      </a>
       <Button
         url={pricingConfig.links.newsletter}
         event="joinMailingList"
-        className="w-full justify-center !bg-[#8f1d2c] hover:!bg-[#ad2838] dark:!bg-[#a82335] dark:hover:!bg-[#c83345] focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-rose-400"
+        className="w-full justify-center !bg-[#9f3f0b] hover:!bg-[#7d3108] dark:!bg-[#9f3f0b] dark:hover:!bg-[#7d3108]"
         type="fill"
       >
         {pricingConfig.callsToAction.member}
@@ -115,9 +123,8 @@ const membershipPrice = formatCoursePrice(membershipConfig.costUsd);
         {coursePrice} <span class="text-base">once per course</span>
       </p>
       <p class="mt-3 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
-        Courses are {pricingConfig.coursePaymentType} purchases when
-        registration is live. Assessments are{" "}
-        {pricingConfig.assessmentPriceLabel.toLowerCase()} separately.
+        Courses are {pricingConfig.coursePaymentType} purchases. Assessments
+        are {pricingConfig.assessmentPriceLabel.toLowerCase()} separately.
       </p>
       <div
         class="my-4 rounded-xl border border-primary/15 bg-primary/5 p-3"
@@ -154,12 +161,6 @@ const membershipPrice = formatCoursePrice(membershipConfig.costUsd);
         </p>
       </div>
       <ul class="mb-5 flex-1 space-y-2 text-sm text-neutral-700 dark:text-neutral-200">
-        <li>
-          {pricingConfig.paymentsLive
-            ? "Course registration is open"
-            : "Course registration is not open yet"}
-        </li>
-        <li>-</li>
         <li>Hardware, speed, and maintenance are additional costs</li>
       </ul>
       <Button
@@ -179,12 +180,24 @@ const membershipPrice = formatCoursePrice(membershipConfig.costUsd);
       </a>
     </article>
   </div>
-  <p class="max-w-4xl mx-auto mt-8 text-base leading-7 text-neutral-700 dark:text-neutral-200">
-    Built for nonprofits first because too many teams are priced out of big
-    software and ignored by consultants. We welcome everyone. Course purchases
-    and tips help us publish more free guides to teams worldwide. Hardware,
-    hosting, data, and maintenance may cost extra.
-  </p>
+  <div class="mx-auto mt-6 grid max-w-4xl gap-2 text-sm leading-6 text-neutral-700 dark:text-neutral-200">
+    <p>
+      We build for nonprofits first because big software prices teams out and
+      consultants often overlook them. Everyone is welcome.
+    </p>
+    <p>
+      Course purchases and optional tips fund free guides and support more
+      organisations.
+    </p>
+    <p>
+      Tips and purchases go to All For Keeps LLC, a for-profit company. They are
+      not charitable and are not tax-deductible.
+    </p>
+    <p>
+      Our learning model and course content are proprietary, not fully open
+      source. Hosting and hardware can cost extra.
+    </p>
+  </div>
   <p class="mx-auto mt-3 max-w-4xl text-base leading-7 text-neutral-700 dark:text-neutral-200">
     {siteConfig.teamClaim}
   </p>
@@ -201,6 +214,7 @@ const membershipPrice = formatCoursePrice(membershipConfig.costUsd);
       stays paid for everyone.
     </p>
   </div>
+  <SupportNote compact />
   <script>
     const memberPriceChoices =
       document.querySelectorAll<HTMLButtonElement>("[data-price-mode]");

@@ -20,11 +20,10 @@ export const membershipConfig: MembershipConfig = {
   memberFreePickCountPerRelease: 1,
   newestCoursePaidForEveryone: true,
   benefits: [
-    "Weekly mailing list emails with stories and background notes",
-    "Early access to new courses and Discord support",
+    "Premium mailing list emails with stories and behind-the-scenes notes",
+    "Early access to new courses",
     "One eligible older course of your choice for free, after each new course release",
-    "Make your own learning batch with friends or your team, or take For Keeps offline.",
-    "Lifetime access to purchased courses with free updates",
+    "Make a learning batch with your team or ask us to set one up",
   ],
 };
 

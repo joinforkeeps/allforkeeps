@@ -12,10 +12,10 @@ import JourneyChooser from "@/components/home/JourneyChooser.astro";
 import ClientScenarios from "@/components/home/ClientScenarios.astro";
 import OpenSourceGuide from "@/components/home/OpenSourceGuide.astro";
 import ForKeepsSocials from "@/components/sections/ForKeepsSocials.astro";
+import { formatCoursePrice, pricingConfig } from "@/config/pricing";
 import {
   LayoutDashboard,
   Layers,
-  Bot,
   Code,
   PenTool,
   Rocket,
@@ -38,8 +38,7 @@ const faqItems = [
   },
   {
     question: "What’s free?",
-    answer:
-      "Our guides are free to read. Courses and assessments are paid. Paid members can choose one eligible older course free after each new course release.",
+    answer: `The open introduction and public guides are free. Premium courses cost ${formatCoursePrice(pricingConfig.coursePriceUsd)} each, once. Assessments are scoped and quoted, and mailing-list membership is free.`,
   },
   {
     question: "What is the benefit of self-hosting?",
@@ -54,7 +53,7 @@ const faqItems = [
   {
     question: "Will you build or install our tools for us?",
     answer:
-      "We publish guides and offer project support when your team wants help choosing, setting up, or moving tools.",
+      "We publish guides and offer scoped assessments. Any setup or migration work needs a separate written scope and price.",
   },
   {
     question: "What do your guides cover?",
@@ -66,13 +65,13 @@ const faqItems = [
 const features = [
   {
     icon: "/assets/icon/structure.png",
-    title: "Self-Led Quickstarts",
+    title: "Interactive Quickstarts",
     desc: "Work through practical steps at your team’s pace, with sample data before you touch live records.",
   },
   {
     icon: "/assets/icon/components.png",
     title: "Open-source stacks",
-    desc: "Compare tools for fundraising, operations, and local AI, including the trade-offs and operating needs.",
+    desc: "Compare tools for fundraising, operations, and self-hosted software, including the trade-offs and operating needs.",
   },
   {
     icon: "/assets/icon/document.png",
@@ -90,7 +89,7 @@ const problems = [
   {
     icon: "/assets/icon/battery.png",
     title: "Find your tools",
-    desc: "Get recommendations for donor management, grant research, fundraising, and AI",
+    desc: "Get recommendations for donor management, grant research, fundraising, and workflow automation",
   },
   {
     icon: "/assets/icon/clock.png",
@@ -121,9 +120,9 @@ const useCases = [
     desc: "Learn the tools behind better fundraising",
   },
   {
-    icon: Bot,
-    label: "Local AI Tools",
-    desc: "Run secure, private AI models on your PC",
+    icon: Layers,
+    label: "Self-hosted tools",
+    desc: "Run software on equipment you control and plan for its upkeep",
   },
   {
     icon: Code,
@@ -266,11 +265,11 @@ const logos = [
         description="We teach your team to evaluate tools before it commits. Every stack has dependencies and upkeep; our learning tracker and dashboard previews use sample data."
       />
       <div class="mt-8 max-w-4xl mx-auto">
-        <BrowserFrame url="allforkeeps.com/example">
+        <BrowserFrame url="allforkeeps.com/learn-it">
           <div class="flex h-[320px] md:h-[380px]">
             <aside class="hidden sm:flex flex-col w-16 border-r border-neutral-200 dark:border-[#125452] bg-neutral-50 dark:bg-[#072d30] py-4 px-3 gap-2">
-              <div class="w-7 h-7 mx-auto rounded-md bg-primary/15 flex items-center justify-center text-primary dark:text-[#a7f1e8] font-bold text-xs">
-                AFK
+              <div class="w-7 h-7 mx-auto rounded-md bg-primary/15 flex items-center justify-center text-primary dark:text-[#a7f1e8]">
+                <Compass class="w-3.5 h-3.5" aria-hidden="true" />
               </div>
               <div class="w-full h-8 rounded-md bg-primary/20 flex items-center justify-center">
                 <LayoutDashboard class="w-4 h-4 text-primary dark:text-[#a7f1e8]" />
@@ -375,7 +374,7 @@ const logos = [
     <section class="py-4 md:py-6 site-container">
       <SectionHeader
         title="Technology for Good"
-        description="Whether you need a donor database, private AI models, or automated volunteer onboarding, our open-source blueprints adapt to your mission"
+        description="Whether you need a donor database, a course platform, or automated volunteer onboarding, our open-source blueprints adapt to your mission"
       />
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mt-8">
         {useCases.map(({ icon: Icon, label, desc }) => (
@@ -396,7 +395,7 @@ const logos = [
     <section class="py-4 md:py-6 site-container">
       <SectionHeader
         title="Chosen with care"
-        description="From nonprofit CRMs to local AI, compare pros and cons, setup needs, maintenance, and operating costs"
+        description="From nonprofit CRMs to donor research tools, compare setup needs, maintenance, and operating costs"
       />
       <div class="mt-8">
         <TechStackCard />

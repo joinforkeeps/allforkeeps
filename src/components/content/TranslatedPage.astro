@@ -1,0 +1,126 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Button from "@/components/ui/Button.astro";
+import HubTag from "@/components/content/HubTag.astro";
+import SupportNote from "@/components/content/SupportNote.astro";
+import ForKeepsSocials from "@/components/sections/ForKeepsSocials.astro";
+import { publicLinks } from "@/config/links";
+import { siteCopy } from "@/i18n/site-copy";
+import { localeHref } from "@/i18n/routing";
+import type { SiteLocale } from "@/i18n/dictionaries";
+
+interface Props {
+  locale: SiteLocale;
+  path: string;
+}
+
+const { locale, path } = Astro.props;
+const { ui, pages } = siteCopy[locale];
+const page = pages[path] ?? pages["/"];
+const localizedHref = (url: string) => localeHref(url, locale);
+---
+
+<Layout
+  lang={locale}
+  title={page.title}
+  description={page.description}
+  localizedHome={path === "/"}
+>
+  <main class="site-container py-8 md:py-12">
+    <div class="mx-auto max-w-4xl">
+      <div class="flex flex-wrap gap-2">
+        <HubTag kind="learn" />
+        <HubTag kind="build" />
+        <HubTag kind="keep" />
+      </div>
+      <p class="mt-5 text-sm font-semibold uppercase tracking-[0.12em] text-primary">
+        {page.eyebrow}
+      </p>
+      <h1 class="mt-2 font-brand text-4xl leading-tight text-neutral-900 dark:text-white md:text-6xl">
+        {page.heading}
+      </h1>
+      <p class="mt-5 max-w-3xl text-lg leading-8 text-neutral-700 dark:text-neutral-200">
+        {page.intro}
+      </p>
+
+      <ul class="mt-6 grid gap-3 sm:grid-cols-3">
+        {page.bullets.map((bullet) => (
+          <li class="rounded-xl border border-primary/15 bg-white/80 p-4 text-sm leading-6 text-neutral-700 dark:bg-bg-secondary-dark dark:text-neutral-200">
+            {bullet}
+          </li>
+        ))}
+      </ul>
+
+      <div class="mt-7 flex flex-wrap gap-3">
+        <Button url={localizedHref(page.ctaUrl)} type="fill" event="localizedPrimaryCta">
+          {page.ctaLabel}
+        </Button>
+        <Button url={localizedHref(page.secondaryUrl)} type="outline" event="localizedSecondaryCta">
+          {page.secondaryLabel}
+        </Button>
+      </div>
+
+      {path === "/support" && (
+        <div class="mt-8 rounded-2xl border border-primary/20 bg-white/80 p-6 shadow-sm dark:bg-bg-secondary-dark">
+          <h2 class="font-brand text-2xl text-neutral-900 dark:text-white">
+            {ui.supportOptionsHeading}
+          </h2>
+          <p class="mt-3 leading-7 text-neutral-700 dark:text-neutral-200">
+            {ui.supportBody}
+          </p>
+          <p class="mt-2 leading-7 text-neutral-700 dark:text-neutral-200">
+            {ui.supportNotCharity}
+          </p>
+          <div class="mt-5 rounded-xl border border-primary/20 bg-bg-secondary p-4 dark:bg-bg-secondary-dark">
+            <h3 class="text-sm font-semibold text-neutral-900 dark:text-white">
+              {ui.supportMoneroHeading}
+            </h3>
+            <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+              {ui.supportMoneroNote}
+            </p>
+            <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+              <code
+                id="moneroAddress"
+                class="min-w-0 flex-1 break-all rounded-lg bg-white/80 px-3 py-2 font-mono text-xs text-neutral-800 dark:bg-neutral-900 dark:text-neutral-100"
+              >{publicLinks.moneroAddress}</code>
+              <button
+                type="button"
+                id="copyMonero"
+                data-umami-event="copyMoneroAddress"
+                class="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-strong"
+              >
+                {ui.copyAddress}
+              </button>
+            </div>
+            <p id="moneroCopyStatus" class="mt-2 text-xs text-primary dark:text-primary-light" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      )}
+
+      {path === "/" && (
+        <section class="mt-10" aria-label={ui.socialLinks}>
+          <ForKeepsSocials />
+        </section>
+      )}
+
+      <div class="mt-8">
+        <SupportNote compact />
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<script is:inline define:vars={{ copied: ui.addressCopied, failed: ui.copyFailed }}>
+  const button = document.getElementById("copyMonero");
+  const status = document.getElementById("moneroCopyStatus");
+  const address = document.getElementById("moneroAddress")?.textContent?.trim();
+  button?.addEventListener("click", async () => {
+    if (!address || !status) return;
+    try {
+      await navigator.clipboard.writeText(address);
+      status.textContent = copied;
+    } catch {
+      status.textContent = failed;
+    }
+  });
+</script>
