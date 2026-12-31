@@ -5,14 +5,27 @@ import Footer from "@/components/sections/Footer.astro";
 import Header from "@/components/sections/Header.astro";
 import TrackGa from "@/components/widgets/TrackGa.astro";
 import ComingSoon from "@/components/elements/ComingSoon.astro";
+import { ClientRouter } from "astro:transitions";
 import { isPageVisible } from "@/config/pages.js";
 interface Props {
   title?: string | undefined;
   description?: string | undefined;
   keywords?: string | undefined;
   lang?: string | undefined;
+  noindex?: boolean | undefined;
+  ogImage?: string | undefined;
+  localizedHome?: boolean | undefined;
 }
-const { title, description, keywords, lang = "en-GB" } = Astro.props;
+const currentLocale = Astro.currentLocale ?? "en-GB";
+const {
+  title,
+  description,
+  keywords,
+  lang = currentLocale,
+  noindex = false,
+  ogImage,
+  localizedHome = false,
+} = Astro.props;
 const pageVisible = isPageVisible(Astro.url.pathname);
 import "../styles/global.css";
 import "aos/dist/aos.css";
@@ -24,7 +37,15 @@ import "../styles/article-enhancements.css";
 <html lang={lang}>
   <head>
     <meta charset="UTF-8" />
-    <Meta title={title} description={description} keywords={keywords} noindex={!pageVisible} />
+    <Meta
+      title={title}
+      description={description}
+      keywords={keywords}
+      ogImage={ogImage}
+      localizedHome={localizedHome}
+      noindex={!pageVisible || noindex}
+    />
+    <ClientRouter />
     <TrackGa />
     <script is:inline>
       (() => {
@@ -40,7 +61,43 @@ import "../styles/article-enhancements.css";
         document.documentElement.style.colorScheme = isDark ? "dark" : "light";
       })();
     </script>
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <script>
+      const localeScrollKey = "for-keeps-locale-scroll-y";
+
+      document.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element) || !target.closest("a[data-locale]")) {
+          return;
+        }
+
+        try {
+          sessionStorage.setItem(localeScrollKey, String(window.scrollY));
+        } catch (error) {
+          console.error("Could not save the language-switch scroll position.", error);
+        }
+      });
+
+      document.addEventListener("astro:page-load", () => {
+        let savedPosition: string | null;
+        try {
+          savedPosition = sessionStorage.getItem(localeScrollKey);
+          sessionStorage.removeItem(localeScrollKey);
+        } catch (error) {
+          console.error("Could not restore the language-switch scroll position.", error);
+          return;
+        }
+        if (savedPosition === null) return;
+
+        const scrollY = Number(savedPosition);
+        if (!Number.isFinite(scrollY)) {
+          console.error("The saved language-switch scroll position is invalid.");
+          return;
+        }
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => window.scrollTo(0, scrollY));
+        });
+      });
+    </script>
   </head>
   <body
     class="antialiased bg-bg-primary dark:bg-bg-primary-dark max-w-full overflow-x-hidden min-h-screen flex flex-col justify-between"

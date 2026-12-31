@@ -1,5 +1,8 @@
 export const pageFlags = {
   home: true,
+  learnIt: true,
+  buildIt: true,
+  keepIt: true,
   about: true,
   assessment: true,
   learn: true,
@@ -13,11 +16,20 @@ export const pageFlags = {
   pricing: true,
   contact: false,
   support: true,
+  caseStudies: true,
+  enterDungeon: true,
+  notLive: true,
 };
 
 export function getPageKey(pathname) {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/") return "home";
+  if (path === "/learn-it") return "learnIt";
+  if (path === "/build-it") return "buildIt";
+  if (path === "/keep-it") return "keepIt";
+  if (path === "/case-studies") return "caseStudies";
+  if (path === "/enter-the-dungeon") return "enterDungeon";
+  if (path === "/not-live") return "notLive";
   if (path === "/about") return "about";
   if (path === "/assessment") return "assessment";
   if (path === "/contact") return "contact";

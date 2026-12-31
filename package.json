@@ -37,6 +37,8 @@
 		"dev": "astro dev",
 		"start": "astro dev",
 		"build": "astro check && astro build",
+		"flow:check": "node scripts/flow-check.mjs",
+		"features:check": "node scripts/features-check.mjs",
 		"preview": "astro preview",
 		"astro": "astro",
 		"check": "biome lint src functions"

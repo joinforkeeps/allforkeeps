@@ -14,14 +14,14 @@ export const pricingConfig = {
   links: {
     newsletter: "https://news.allforkeeps.com/subscription/form",
     learning: "https://learn.allforkeeps.com/lms/courses",
-    shop: "https://learn.allforkeeps.com/lms/courses",
+    shop: "/courses",
     assessment: "/assessment",
     pricing: "/pricing",
   },
   callsToAction: {
     free: "Browse free guides",
     member: "Join the mailing list",
-    courses: "Join the waiting list",
+    courses: "Get launch updates",
   },
 } as const;
 

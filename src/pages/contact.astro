@@ -6,25 +6,33 @@ const newsletterUrl = "https://news.allforkeeps.com/subscription/form";
 ---
 
 <Layout
-  title="Assessment | For Keeps"
-  description="Talk with For Keeps about a nonprofit technology assessment."
+  title="Contact | For Keeps"
+  description="Contact For Keeps about nonprofit technology education and assessments."
 >
   <main class="site-container py-8 md:py-12">
     <PageHeader
-      title="Start with the problem you need to solve."
-      description="Tell us what is getting in the way. We will share the next step when the assessment intake is ready."
+      title="Talk with For Keeps"
+      description="Tell us what your team needs help with."
     />
     <section class="mx-auto mt-8 max-w-3xl rounded-2xl border border-primary/20 bg-white p-6 shadow-sm dark:bg-[#0f1b2d] md:p-10">
       <p class="text-lg leading-8 text-neutral-700 dark:text-neutral-200">
-        The assessment intake is being prepared. For now, email us at
+        For a nonprofit technology assessment, start with our assessment page.
+        For other questions, email us at
         <a class="font-semibold text-primary underline" href="mailto:hello@allforkeeps.com">
           hello@allforkeeps.com
         </a>
-        or join the mailing list for launch updates.
+        or join the mailing list.
       </p>
       <div class="mt-6 flex flex-wrap gap-3">
         <a
           class="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-3 font-semibold text-white transition-colors hover:bg-primary-strong"
+          href="/assessment"
+          data-umami-event="contactAssessmentClick"
+        >
+          Start an assessment
+        </a>
+        <a
+          class="inline-flex items-center justify-center rounded-lg border border-primary/30 px-5 py-3 font-semibold text-primary transition-colors hover:bg-primary/10"
           href="mailto:hello@allforkeeps.com"
           data-umami-event="assessmentEmailClick"
         >
@@ -40,10 +48,6 @@ const newsletterUrl = "https://news.allforkeeps.com/subscription/form";
           Join the mailing list
         </a>
       </div>
-      <p class="mt-6 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
-        The assessment survey will move to our dedicated assessment site when it is live.
-        No form submissions or information are stored by this page.
-      </p>
     </section>
   </main>
 </Layout>

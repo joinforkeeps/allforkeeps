@@ -3,6 +3,8 @@ import Button from "@/components/ui/Button.astro";
 import Badge from "@/components/ui/Badge.astro";
 import AnimatedText from "@/components/ui/AnimatedText.astro";
 import BrowserFrame from "@/components/ui/BrowserFrame.astro";
+import HubTag from "@/components/content/HubTag.astro";
+import PixelHero from "@/components/content/PixelHero.astro";
 import {
   primaryCta,
   primaryCtaLabel,
@@ -18,17 +20,17 @@ const stats = [
   {
     label: "Course progress",
     values: ["25%", "50%", "75%", "100%"],
-    note: "Demo progress",
+    note: "Course path",
   },
   {
     label: "Quests completed",
     values: ["1 / 4", "2 / 4", "3 / 4", "4 / 4"],
-    note: "Example path",
+    note: "Quest path",
   },
   {
     label: "Practice tasks",
     values: ["1 / 4", "2 / 4", "3 / 4", "4 / 4"],
-    note: "Sample tasks",
+    note: "Practice path",
   },
   {
     label: "Savings",
@@ -42,9 +44,14 @@ const stats = [
   <div class="fk-hero-grid">
     <div class="fk-hero-copy">
       <div class="fk-badges">
-        <Badge variant="accent">Learn it</Badge>
+        <HubTag kind="learn" />
         <Badge variant="primary">Built for nonprofits</Badge>
-        <Button url="/start" type="fill" size="sm" className="fk-open-button">
+        <Button
+          url="/enter-the-dungeon"
+          type="fill"
+          size="sm"
+          className="fk-open-button"
+        >
           Open to all
         </Button>
       </div>
@@ -74,19 +81,33 @@ const stats = [
         smaller organisations.
       </p>
       <div class="fk-actions">
-        <Button url={primaryUrl} event="heroPrimaryCta">
+        <Button
+          url={primaryUrl}
+          event="heroPrimaryCta"
+          size="sm"
+          className="fk-hero-cta"
+        >
           {primaryCtaLabel}
         </Button>
-        <Button url={secondaryUrl} event="heroSecondaryCta">
+        <Button
+          url={secondaryUrl}
+          event="heroSecondaryCta"
+          size="sm"
+          className="fk-hero-cta"
+        >
           {secondaryCtaLabel}
         </Button>
-        <Button url={serviceLinks.learning} event="browseCourses">
+        <Button
+          url={serviceLinks.learning}
+          event="browseCourses"
+          size="sm"
+          className="fk-hero-cta"
+        >
           Browse Courses
         </Button>
       </div>
       <p class="fk-course-status">
-        The free introduction and Twenty CRM course are planned for December 1.
-        Paid registration is not open yet.
+        Readiness target: January 4, 2027. Official launch: January 6, 2027.
       </p>
     </div>
     <div class="fk-preview">
@@ -96,7 +117,7 @@ const stats = [
             <span class="fk-tracker-title">
               <span class="fk-orbit-dot" aria-hidden="true"></span>Mission Log
             </span>
-            <span class="fk-demo-label">Demo</span>
+            <span class="fk-demo-label">Progress</span>
           </div>
           <div class="fk-stats">
             {stats.map((stat) => (
@@ -120,7 +141,7 @@ const stats = [
                       <svg
                         viewBox="0 0 120 42"
                         role="img"
-                        aria-label="Illustrative savings rising over four periods"
+                        aria-label="Savings rising over four periods"
                         preserveAspectRatio="none"
                       >
                         <path
@@ -139,15 +160,18 @@ const stats = [
                     </div>
                   )}
                   {stat.label === "Course progress" && (
-                    <div
-                      class="fk-course-progress"
-                      aria-label="Illustrative course progress: 25 percent"
-                    >
-                      <span class="fk-course-progress-fill"></span>
-                      <span class="fk-course-progress-flag" aria-hidden="true">
-                        ⚑
-                      </span>
-                    </div>
+                    <>
+                      <div
+                        class="fk-course-progress"
+                        aria-label="Course progress: 25 percent"
+                      >
+                        <span class="fk-course-progress-fill"></span>
+                        <span class="fk-course-progress-flag" aria-hidden="true">
+                          ⚑
+                        </span>
+                      </div>
+                      <PixelHero progress={25} />
+                    </>
                   )}
                 </>
               </div>
@@ -167,7 +191,7 @@ const stats = [
         </div>
       </BrowserFrame>
       <p class="fk-caption">
-        Sample dashboard. Hosting and hardware can add costs; you may already
+        Course dashboard. Hosting and hardware can add costs; you may already
         have what you need.
       </p>
       <button
@@ -213,6 +237,17 @@ const stats = [
   }
   .fk-actions {
     margin-top: 0.75rem;
+  }
+  @media (min-width: 1200px) {
+    .fk-actions {
+      flex-wrap: nowrap;
+      gap: 0.45rem;
+    }
+    .fk-actions :global(.fk-hero-cta) {
+      padding: 0.65rem 0.75rem;
+      font-size: 0.875rem;
+      white-space: nowrap;
+    }
   }
   .fk-open-button {
     text-align: center;

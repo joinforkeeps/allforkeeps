@@ -1,0 +1,33 @@
+---
+import HubPage from "@/components/content/HubPage.astro";
+
+const cards = [
+  {
+    title: "Free guides",
+    body: "Plain instructions you can inspect, use, and adapt under their license.",
+    href: "/blog",
+    link: "Read the guides",
+  },
+  {
+    title: "Enter the Dungeon",
+    body: "Practice the choices behind nonprofit tools before you use real data.",
+    href: "/enter-the-dungeon",
+    link: "Enter the Dungeon",
+  },
+  {
+    title: "Courses",
+    body: "The free introduction is open to everyone. Paid courses are one-time purchases when available.",
+    href: "/courses",
+    link: "See course information",
+  },
+];
+---
+
+<HubPage
+  kind="learn"
+  title="Learn it"
+  description="Start with free guides, see what open source means in practice, and choose what your team wants to carry."
+  cards={cards}
+  nextHref="/blog"
+  nextLabel="Read a free guide"
+/>

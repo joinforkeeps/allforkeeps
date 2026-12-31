@@ -59,13 +59,27 @@ import { serviceLinks, siteConfig } from "@/config/site.js";
         </ul>
       </section>
       <section class="rounded-2xl border border-logo-green/25 bg-logo-green/5 p-6 md:p-8">
-        <h2 class="text-2xl font-brand mb-3">Community is coming</h2>
+        <h2 class="text-2xl font-brand mb-3">Community</h2>
         <p class="text-neutral-600 dark:text-neutral-300 leading-relaxed">
-          We want a place for nonprofit teams and learners to share useful field
-          notes, questions, and corrections. Community pages are paused for now;
-          no accounts or posts are collected. Public guides stay open to
-          everyone.
+          We share useful field notes, questions, and corrections through our
+          public guides, mailing list, and social channels. No account is needed
+          to read the guides.
         </p>
+      </section>
+      <section class="rounded-2xl border border-primary/15 bg-primary/5 p-5">
+        <h2 class="font-brand text-2xl">Rate the site</h2>
+        <p class="mt-2 leading-6 text-neutral-600 dark:text-neutral-300">
+          A quick five-star rating helps us see whether the guides are useful.
+        </p>
+        <a
+          class="mt-3 inline-flex font-semibold text-primary underline underline-offset-4 dark:text-primary-light"
+          href={serviceLinks.siteFeedback}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-umami-event="aboutSiteFeedback"
+        >
+          Share a five-star rating
+        </a>
       </section>
       <div class="flex flex-wrap gap-3">
         <Button url={serviceLinks.learning} type="fill" event="browseCourses">

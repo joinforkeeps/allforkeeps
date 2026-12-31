@@ -11,39 +11,60 @@ import menus from "@/collections/menu.json";
 import Button from "@/components/ui/Button.astro";
 import Logo from "@/components/ui/Logo.astro";
 import LanguagePicker from "@/components/sections/LanguagePicker.astro";
+import socials from "@/data/for-keeps-socials.json";
 import { pageFlags } from "@/config/pages.js";
 import { primaryCta, primaryCtaLabel, serviceLinks } from "@/config/site.js";
-const visibleMenus = menus.filter((menu) => {
-  if ("children" in menu) {
-    return menu.children?.some((child) => pageFlags[child.pageKey]) ?? false;
-  }
-  return pageFlags[menu.pageKey];
-});
+import {
+  homeCopy,
+  navigationLabels,
+  supportedLocales,
+} from "@/i18n/dictionaries";
+const topSocialLinks = socials
+  .filter((social) => social.public && social.priority && social.url)
+  .sort((left, right) => left.order - right.order)
+  .map((social) => ({
+    name: social.name,
+    url: social.url,
+    pageKey: "keepIt",
+    external: true,
+  }));
+const visibleMenus = menus
+  .filter((menu) => {
+    if ("children" in menu) {
+      return menu.children?.some((child) => pageFlags[child.pageKey]) ?? false;
+    }
+    return pageFlags[menu.pageKey];
+  })
+  .map((menu) => {
+    if (!("children" in menu)) return menu;
+    const children =
+      menu.children?.filter((child) => pageFlags[child.pageKey]) ?? [];
+    return { ...menu, children: [...children, ...topSocialLinks] };
+  });
 const primaryUrl = serviceLinks[primaryCta];
-const isSpanish = Astro.url.pathname.startsWith("/es/");
-const spanishNavLabels = new Map<string, string>([
-  ["Home", "Inicio"],
-  ["About", "Nosotros"],
-  ["Assessment", "Evaluación"],
-  ["Learn", "Cursos"],
-  ["Shop", "Tienda"],
-  ["Pricing", "Precios"],
-  ["Changelog", "Novedades"],
-]);
-const navLabel = (label: string) =>
-  isSpanish ? spanishNavLabels.get(label) || label : label;
-const ctaLabel = isSpanish ? "Únete a la lista de correo" : primaryCtaLabel;
+const locale =
+  supportedLocales.find((item) => item === Astro.currentLocale) ?? "en-GB";
+const isSpanish = locale.startsWith("es-");
+const isFrench = locale.startsWith("fr");
+const navLabel = (label: string) => navigationLabels[locale][label] || label;
+const ctaLabel =
+  primaryCta === "newsletter" ? homeCopy[locale].join : primaryCtaLabel;
+const themeLabel = isSpanish
+  ? "Cambiar tema de color"
+  : isFrench
+    ? "Changer le thème de couleur"
+    : "Toggle colour theme";
 ---
 
 <!-- This is an invisible div with relative position so that it takes up the height of the menu (because menu is absolute/fixed) -->
-<div class="relative w-full h-12 sm:h-16 opacity-0 pointer-events-none"></div>
+<div class="relative w-full h-20 sm:h-24 opacity-0 pointer-events-none"></div>
 <header
   id="header"
-  class="fixed top-2 sm:top-4 z-50 w-full px-3 sm:px-4 lg:px-6"
+  class="fixed top-3 sm:top-4 z-50 w-full px-3 sm:px-5 lg:px-7"
 >
   <div
     id="site-container"
-    class="flex items-center justify-between h-1 sm:h-15 site-container mx-auto px-4 sm:px-6 py-2.5 border-transparent border-[0.5px] transition-all duration-300"
+    class="flex min-h-14 sm:min-h-16 items-center justify-between site-container mx-auto rounded-2xl border border-primary/10 bg-bg-primary/90 px-3 sm:px-5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-300 dark:border-neutral-700 dark:bg-bg-primary-dark/90"
   >
     <!-- Logo -->
     <div class="flex-shrink-0 z-50">
@@ -57,7 +78,7 @@ const ctaLabel = isSpanish ? "Únete a la lista de correo" : primaryCtaLabel;
     ></div>
 
     <!-- Navigation -->
-    <nav class="relative z-30 flex flex-row-reverse justify-start w-full text-sm lg:justify-end text-neutral-500 dark:text-neutral-400 lg:flex-row lg:items-center">
+    <nav class="relative z-30 flex flex-row-reverse justify-start w-full text-sm lg:justify-end text-neutral-500 dark:text-neutral-400 lg:flex-row lg:items-center" data-feature="primary-tabs-as-buttons" data-button-contrast="dark-fill-white-text">
       <!-- Mobile Menu Toggle Buttons -->
       <div class="flex items-center gap-1.5 lg:hidden">
         <!-- Dark Mode Toggle (Mobile) -->
@@ -65,7 +86,7 @@ const ctaLabel = isSpanish ? "Únete a la lista de correo" : primaryCtaLabel;
           type="button"
           id="darkToggleMobile"
           aria-label={
-            isSpanish ? "Cambiar tema de color" : "Toggle colour theme"
+            themeLabel
           }
           class="flex items-center justify-center w-9 h-9 cursor-pointer rounded-full bg-gradient-to-b from-white to-[#edeefa] border-[0.5px] border-[#f3f3ff] dark:from-neutral-800 dark:to-neutral-600 dark:border-neutral-600 transition-transform duration-200 active:scale-95"
         >
@@ -84,7 +105,9 @@ const ctaLabel = isSpanish ? "Únete a la lista de correo" : primaryCtaLabel;
         <button
           type="button"
           id="openMenu"
-          aria-label={isSpanish ? "Abrir menú" : "Open menu"}
+          aria-label={
+            isSpanish ? "Abrir menú" : isFrench ? "Ouvrir le menu" : "Open menu"
+          }
           class="flex items-center justify-center w-9 h-9 cursor-pointer rounded-full bg-gradient-to-b from-white to-[#edeefa] border-[0.5px] border-[#f3f3ff] dark:from-neutral-800 dark:to-neutral-600 dark:border-neutral-600 transition-all duration-200 hover:shadow-md active:scale-90"
         >
           <Menu
@@ -97,7 +120,13 @@ const ctaLabel = isSpanish ? "Únete a la lista de correo" : primaryCtaLabel;
         <button
           type="button"
           id="closeMenu"
-          aria-label={isSpanish ? "Cerrar menú" : "Close menu"}
+          aria-label={
+            isSpanish
+              ? "Cerrar menú"
+              : isFrench
+                ? "Fermer le menu"
+                : "Close menu"
+          }
           class="hidden items-center justify-center w-9 h-9 cursor-pointer rounded-full bg-gradient-to-b from-white to-[#edeefa] border-[0.5px] border-[#f3f3ff] dark:from-neutral-800 dark:to-neutral-600 dark:border-neutral-600 transition-all duration-200 hover:shadow-md active:scale-90"
         >
           <X
@@ -118,54 +147,67 @@ const ctaLabel = isSpanish ? "Únete a la lista de correo" : primaryCtaLabel;
         </div>
 
         <!-- Menu Links -->
-        <div class="relative z-10 flex flex-col lg:flex-row items-stretch lg:items-center w-full lg:w-auto px-2 lg:px-0 gap-0.5 lg:gap-0">
+        <div class="relative z-10 flex flex-col lg:flex-row items-stretch lg:items-center w-full lg:w-auto px-2 lg:px-0 gap-0.5 lg:gap-1.5">
           <!-- Mobile menu label -->
           <div class="block lg:hidden px-3 pt-1 pb-2">
             <span class="text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
-              {isSpanish ? "Navegación" : "Navigation"}
+              Overseer
             </span>
           </div>
           {visibleMenus.map((menu) => {
             if ("children" in menu) {
+              const childMenus = menu.children ?? [];
               return (
                 <div
                   class="dropdown-wrapper relative w-full lg:w-auto"
                   data-open="false"
                 >
-                  <button
-                    type="button"
-                    class="dropdown-toggle fk-afk-toggle group relative flex items-center justify-between lg:justify-center w-full lg:w-auto px-3 py-3 lg:py-2 lg:px-3 md:px-4 font-medium tracking-wide duration-200 ease-out rounded-lg lg:rounded-none text-neutral-700 dark:text-neutral-200 hover:text-primary hover:bg-primary/5 lg:hover:bg-transparent dark:hover:text-white dark:hover:bg-primary/10 lg:dark:hover:bg-primary/10 active:scale-[0.98] lg:active:scale-100 transition-all gap-1 text-left lg:text-center"
-                    aria-label={navLabel(menu.name)}
-                    aria-expanded="false"
-                    aria-haspopup="true"
-                    aria-controls="afk-submenu"
-                  >
-                    <span class="afk-label" aria-hidden="true">
-                      {navLabel(menu.name)
-                        .split("")
-                        .map((letter, index) => (
+                  <div class="header-tab-group flex w-full items-center lg:w-auto">
+                    <a
+                      href={menu.url}
+                      data-umami-event="navigationClick"
+                      class="header-nav-item header-tab-link group relative flex flex-1 items-center justify-between gap-2 rounded-lg px-3 py-3 text-left font-medium tracking-wide text-neutral-700 transition-all duration-200 hover:bg-primary/5 hover:text-primary dark:text-neutral-200 dark:hover:bg-primary/10 dark:hover:text-white lg:flex-none lg:px-3 lg:py-2 lg:text-center md:px-4"
+                    >
+                      <span class="sr-only">{navLabel(menu.name)}</span>
+                      <span class="keep-it-label" aria-hidden="true">
+                        {navLabel(menu.name).split("").map((letter, index) => (
                           <span
-                            class="afk-letter"
+                            class="keep-it-letter"
+                            aria-hidden="true"
                             style={`--letter-index: ${index}`}
-                          >
-                            {letter}
-                          </span>
+                          >{letter}</span>
                         ))}
-                    </span>
-                    <ChevronDown class="dropdown-chevron w-4 h-4 transition-transform duration-200 text-neutral-400 group-hover:text-primary dark:text-neutral-500" />
-                    <ChevronRight class="w-4 h-4 lg:hidden text-neutral-300 dark:text-neutral-600 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-                  </button>
+                      </span>
+                    </a>
+                    <button
+                      type="button"
+                      class="dropdown-toggle flex h-10 w-10 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-primary/5 hover:text-primary dark:text-neutral-300 dark:hover:bg-primary/10 lg:h-8 lg:w-8"
+                      aria-label={
+                        isSpanish
+                          ? "Abrir menú Conservar"
+                          : isFrench
+                            ? "Ouvrir le menu Garder"
+                            : "Open Keep it menu"
+                      }
+                      aria-expanded="false"
+                      aria-haspopup="true"
+                      aria-controls="keep-it-submenu"
+                    >
+                      <ChevronDown class="dropdown-chevron h-4 w-4 transition-transform duration-200" />
+                      <ChevronRight class="h-4 w-4 lg:hidden" />
+                    </button>
+                  </div>
                   <div
-                    id="afk-submenu"
+                    id="keep-it-submenu"
                     class="dropdown-panel lg:absolute lg:top-full lg:left-1/2 lg:mt-2 lg:min-w-[200px] lg:rounded-xl lg:border lg:border-dashed lg:border-primary/20 dark:lg:border-neutral-700 lg:bg-white/95 dark:lg:bg-bg-secondary-dark lg:p-2 hidden lg:invisible lg:opacity-0 lg:flex lg:flex-col lg:transition-all lg:duration-200"
                   >
-                    {menu.children
-                      ?.filter((child) => pageFlags[child.pageKey])
-                      .map((child) => (
+                    {childMenus.map((child) => (
                         <a
                           href={child.url}
                           data-umami-event="navigationClick"
                           class="dropdown-link group/link flex items-center justify-between lg:justify-start w-full px-3 lg:px-4 py-2.5 lg:py-2 rounded-md text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-primary dark:hover:text-primary-light hover:bg-primary/5 dark:hover:bg-primary/10 transition-colors duration-150 text-left"
+                          target={"external" in child && child.external ? "_blank" : undefined}
+                          rel={"external" in child && child.external ? "noopener noreferrer" : undefined}
                         >
                           <span>{navLabel(child.name)}</span>
                           <ChevronRight class="w-3.5 h-3.5 lg:hidden text-neutral-300 dark:text-neutral-600 group-hover/link:text-primary transition-colors" />
@@ -179,7 +221,7 @@ const ctaLabel = isSpanish ? "Únete a la lista de correo" : primaryCtaLabel;
               <a
                 href={menu.url}
                 data-umami-event="navigationClick"
-                class="group relative flex items-center justify-between lg:justify-center w-full lg:w-auto px-3 py-3 lg:py-2 lg:px-3 md:px-4 font-medium tracking-wide duration-200 ease-out rounded-lg lg:rounded-none text-neutral-700 dark:text-neutral-200 hover:text-primary hover:bg-primary/5 lg:hover:bg-transparent dark:hover:text-white dark:hover:bg-primary/10 lg:dark:hover:bg-transparent active:scale-[0.98] lg:active:scale-100 transition-all text-left lg:text-center"
+                class="header-nav-item header-tab group relative flex items-center justify-between lg:justify-center w-full lg:w-auto px-3 py-3 lg:py-2 lg:px-3 md:px-4 font-medium tracking-wide duration-200 ease-out rounded-lg text-neutral-700 dark:text-neutral-200 hover:text-primary hover:bg-primary/5 dark:hover:text-white dark:hover:bg-primary/10 active:scale-[0.98] lg:active:scale-100 transition-all text-left lg:text-center"
               >
                 <span>{navLabel(menu.name)}</span>
                 <ChevronRight class="w-4 h-4 lg:hidden text-neutral-300 dark:text-neutral-600 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
@@ -198,7 +240,7 @@ const ctaLabel = isSpanish ? "Únete a la lista de correo" : primaryCtaLabel;
           <Button
             url={primaryUrl}
             type="fill"
-            className="m-auto w-full justify-center"
+            className="header-cta m-auto w-full justify-center !px-2 !py-1.5"
           >
             <span>{ctaLabel}</span>
           </Button>
@@ -208,7 +250,11 @@ const ctaLabel = isSpanish ? "Únete a la lista de correo" : primaryCtaLabel;
       <!-- Desktop Actions -->
       <div class="relative hidden lg:flex items-center gap-2 ml-4 lg:ml-6">
         <!-- CTA Button (Desktop) -->
-        <Button url={primaryUrl} type="fill" className="md:flex mx-1">
+        <Button
+          url={primaryUrl}
+          type="fill"
+          className="header-cta md:flex mx-1 !px-2 !py-1.5"
+        >
           <span>{ctaLabel}</span>
         </Button>
 
@@ -219,7 +265,7 @@ const ctaLabel = isSpanish ? "Únete a la lista de correo" : primaryCtaLabel;
           type="button"
           id="darkToggle"
           aria-label={
-            isSpanish ? "Cambiar tema de color" : "Toggle colour theme"
+            themeLabel
           }
           class="relative flex items-center h-9 px-2 gap-1.5 font-medium cursor-pointer rounded-full bg-gradient-to-b from-white to-[#edf1fa] border-[0.5px] border-[#f3f5ff] dark:from-neutral-800 dark:to-neutral-600 dark:border-neutral-600 transition-all duration-200 hover:shadow-md hover:scale-105 active:scale-95 mx-1"
         >
@@ -249,72 +295,136 @@ const ctaLabel = isSpanish ? "Únete a la lista de correo" : primaryCtaLabel;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  .fk-afk-toggle .afk-label {
-    display: inline-flex;
-    position: relative;
+  .header-nav-item {
     white-space: nowrap;
+    min-height: 2.25rem;
+    font-size: 0.8rem;
   }
 
-  .fk-afk-toggle .afk-letter {
+  .header-nav-item:not(.header-tab-link) {
+    border: 1px solid var(--color-dashboard-navy);
+    border-radius: 0.75rem;
+    padding: 0.45rem 0.8rem;
+    background: var(--color-dashboard-navy);
+    color: #fff;
+    box-shadow: 0 1px 3px rgb(15 35 58 / 18%);
+  }
+
+  .header-nav-item:not(.header-tab-link):hover {
+    border-color: var(--color-primary-dark);
+    background: var(--color-primary-dark);
+    color: #fff;
+    box-shadow: 0 3px 8px rgb(15 35 58 / 20%);
+  }
+
+  .header-tab-group {
+    border: 1px solid var(--color-dashboard-navy);
+    border-radius: 0.75rem;
+    background: var(--color-dashboard-navy);
+    color: #fff;
+    box-shadow: 0 1px 3px rgb(15 35 58 / 18%);
+    transition: border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
+  }
+
+  .header-tab-group:hover,
+  .header-tab-group:focus-within {
+    border-color: var(--color-primary-dark);
+    background: var(--color-primary-dark);
+    box-shadow: 0 3px 8px rgb(15 35 58 / 20%);
+  }
+
+  .header-tab-group .header-tab-link {
+    min-height: 2.25rem;
+    border: 0;
+    border-radius: 0.75rem 0 0 0.75rem;
+    padding: 0.45rem 0.65rem;
+    background: transparent;
+    color: #fff;
+    box-shadow: none;
+  }
+
+  .header-tab-group .dropdown-toggle {
+    width: 2rem;
+    height: 2.25rem;
+    border-left: 1px solid rgb(255 255 255 / 35%);
+    border-radius: 0 0.75rem 0.75rem 0;
+    color: #fff;
+  }
+
+  .dark .header-nav-item:not(.header-tab-link),
+  .dark .header-tab-group {
+    border-color: #4b6471;
+    background: var(--color-dashboard-navy);
+    color: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 28%);
+  }
+
+  .dark .header-nav-item:not(.header-tab-link):hover,
+  .dark .header-tab-group:hover,
+  .dark .header-tab-group:focus-within {
+    border-color: var(--color-primary-light);
+    background: var(--color-primary-dark);
+    color: #fff;
+  }
+
+  .dark .header-tab-group .dropdown-toggle {
+    border-left-color: rgb(255 255 255 / 35%);
+  }
+
+  .header-nav-item:focus-visible,
+  .dropdown-toggle:focus-visible {
+    outline: 2px solid #8fb9ff;
+    outline-offset: 2px;
+  }
+
+  :global(.header-cta > span) {
+    font-size: 0.72rem;
+    color: #fff;
+  }
+
+  :global(.dark .header-cta > span) {
+    color: #10243b;
+  }
+
+  .keep-it-label {
+    display: inline-flex;
+    white-space: pre;
+    font-size: 0;
+  }
+
+  .keep-it-letter {
     display: inline-block;
-    transition:
-      opacity 0.32s ease,
-      filter 0.32s ease,
-      transform 0.32s ease;
-    transition-delay: calc((2 - var(--letter-index)) * 80ms);
+    opacity: 0.82;
+    font-size: 0.875rem;
+    line-height: 1;
   }
 
-  .fk-afk-toggle .afk-label::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: 50%;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--color-accent-yellow);
-    opacity: 0;
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition:
-      transform 0.58s ease,
-      opacity 0.12s ease 0.42s;
-  }
-
-  @media (min-width: 1024px) and (hover: hover) {
-    .fk-afk-toggle:hover .afk-letter {
-      opacity: 0;
-      filter: blur(4px);
-      transform: translateX(0.08em);
-      transition-delay: calc(0.48s + var(--letter-index) * 100ms);
-    }
-
-    .fk-afk-toggle:hover .afk-label::after {
-      opacity: 1;
-      transform: scaleX(1);
-      transition-delay: 0s;
+  @media (hover: hover) {
+    .dropdown-wrapper:hover .keep-it-letter,
+    .dropdown-wrapper:focus-within .keep-it-letter {
+      animation: keep-it-letter-cycle 2s ease-in-out infinite;
+      animation-delay: calc(var(--letter-index) * 0.285s);
     }
   }
 
-  .fk-afk-toggle:focus-visible .afk-label::after {
-    opacity: 1;
-    transform: scaleX(1);
-    transition-delay: 0s;
+  @keyframes keep-it-letter-cycle {
+    0%,
+    100% {
+      opacity: 0.82;
+      filter: blur(0);
+    }
+    45%,
+    65% {
+      opacity: 0.38;
+      filter: blur(1.5px);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .fk-afk-toggle .afk-letter,
-    .fk-afk-toggle .afk-label::after {
-      transition: none;
-    }
-
-    .fk-afk-toggle .afk-letter {
-      opacity: 1;
+    .keep-it-letter {
+      animation: none !important;
+      opacity: 0.82;
       filter: none;
-      transform: none;
-    }
-
-    .fk-afk-toggle .afk-label::after {
-      display: none;
     }
   }
 
@@ -551,6 +661,126 @@ const ctaLabel = isSpanish ? "Únete a la lista de correo" : primaryCtaLabel;
 
     #mobileMenuBackground:not(.hidden) {
       opacity: 1;
+    }
+  }
+
+  @media (min-width: 700px) and (max-width: 1023px) {
+    nav {
+      flex-direction: row !important;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.25rem;
+    }
+
+    nav > div:first-child {
+      display: none !important;
+    }
+
+    #menu {
+      position: relative;
+      inset: auto;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center;
+      justify-content: flex-end;
+      width: auto;
+      max-width: none;
+      padding: 0;
+      opacity: 1;
+      transform: none;
+    }
+
+    #menu > .absolute,
+    #menu > div:nth-child(3),
+    #menu > div:nth-child(4) {
+      display: none !important;
+    }
+
+    #menu > .relative {
+      display: flex;
+      width: auto;
+      flex-direction: row !important;
+      align-items: center;
+      gap: 0;
+      padding: 0;
+    }
+
+    #menu > .relative > div:first-child {
+      display: none;
+    }
+
+    #menu .dropdown-wrapper {
+      width: auto;
+    }
+
+    #menu > .relative > a,
+    #menu .dropdown-wrapper > div:first-child > a {
+      width: auto !important;
+    }
+
+    .header-nav-item {
+      padding: 0.42rem 0.45rem !important;
+      font-size: 0.72rem;
+      letter-spacing: 0;
+    }
+
+    #menu > .relative {
+      gap: 0.35rem;
+    }
+
+    .header-tab-group .header-tab-link {
+      padding: 0.42rem 0.45rem !important;
+    }
+
+    #menu > .relative > .header-nav-item > svg,
+    #menu .dropdown-toggle > svg:last-child {
+      display: none;
+    }
+
+    #menu .dropdown-toggle {
+      width: 1.65rem;
+      height: 1.65rem;
+    }
+
+    #menu .dropdown-panel {
+      position: absolute;
+      top: calc(100% + 0.25rem);
+      left: 50%;
+      display: none;
+      width: max-content;
+      min-width: 12rem;
+      transform: translateX(-50%);
+      border: 1px solid rgb(45 109 195 / 20%);
+      border-radius: 0.75rem;
+      padding: 0.5rem;
+      background: rgb(255 255 255 / 96%);
+      box-shadow: 0 12px 28px rgb(15 35 58 / 16%);
+    }
+
+    .dark #menu .dropdown-panel {
+      border-color: rgb(148 163 184 / 25%);
+      background: rgb(18 32 48 / 96%);
+    }
+
+    #menu .dropdown-wrapper:hover .dropdown-panel,
+    #menu .dropdown-wrapper:focus-within .dropdown-panel,
+    #menu .dropdown-wrapper[data-open="true"] .dropdown-panel {
+      display: flex;
+      flex-direction: column;
+      visibility: visible;
+      opacity: 1;
+    }
+
+    nav > div:last-child {
+      display: flex !important;
+      align-items: center;
+      gap: 0.35rem;
+      margin: 0;
+    }
+
+    nav > div:last-child > a,
+    nav > div:last-child > .separator-line {
+      display: none !important;
     }
   }
 </style>

@@ -1,0 +1,116 @@
+---
+interface Props {
+  progress?: number;
+}
+
+const { progress = 25 } = Astro.props;
+const clamped = Math.max(0, Math.min(100, Math.round(progress)));
+---
+
+<div
+  class="fk-pixel-hero"
+  data-fk-pixel-hero
+  data-progress={clamped}
+  aria-hidden="true"
+>
+  <div class="fk-pixel-track">
+    <div class="fk-pixel-actor" data-fk-pixel-actor>
+      <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges">
+        <rect x="4" y="1" width="4" height="2" fill="#04a7a4" />
+        <rect x="3" y="3" width="6" height="3" fill="#0b3d52" />
+        <rect x="4" y="4" width="1" height="1" fill="#ffb36b" />
+        <rect x="7" y="4" width="1" height="1" fill="#ffb36b" />
+        <rect x="2" y="6" width="8" height="3" fill="#9f3f0b" />
+        <rect x="3" y="9" width="2" height="2" fill="#0b3d52" />
+        <rect x="7" y="9" width="2" height="2" fill="#0b3d52" />
+      </svg>
+      <span class="fk-pixel-bolt" data-fk-pixel-bolt></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .fk-pixel-hero {
+    --fk-hero-progress: 25%;
+    position: relative;
+    height: 30px;
+    margin-top: 0.35rem;
+  }
+  .fk-pixel-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .fk-pixel-actor {
+    position: absolute;
+    left: var(--fk-hero-progress);
+    bottom: 0;
+    transform: translateX(-50%);
+    transition: left 0.6s steps(8, end);
+  }
+  .fk-pixel-actor.is-running svg {
+    animation: fk-hero-hop 0.35s steps(2, end) 2;
+  }
+  .fk-pixel-bolt {
+    position: absolute;
+    left: 100%;
+    top: 8px;
+    width: 8px;
+    height: 3px;
+    background: #ffb36b;
+    opacity: 0;
+  }
+  .fk-pixel-actor.is-firing .fk-pixel-bolt {
+    animation: fk-hero-bolt 0.45s ease-out forwards;
+  }
+  @keyframes fk-hero-hop {
+    50% { transform: translate(-50%, -4px); }
+  }
+  @keyframes fk-hero-bolt {
+    0% { opacity: 1; transform: translateX(0); }
+    100% { opacity: 0; transform: translateX(48px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fk-pixel-actor,
+    .fk-pixel-actor.is-running svg,
+    .fk-pixel-actor.is-firing .fk-pixel-bolt {
+      transition: none;
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  declare global {
+    interface WindowEventMap {
+      "afk:progress": CustomEvent<{ progress: number }>;
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-fk-pixel-hero]").forEach((hero) => {
+    const actor = hero.querySelector<HTMLElement>("[data-fk-pixel-actor]");
+    if (!actor) return;
+
+    let last = Number(hero.dataset.progress ?? 0);
+    const render = (next: number) => {
+      const value = Math.max(0, Math.min(100, Math.round(next)));
+      hero.style.setProperty("--fk-hero-progress", `${value}%`);
+      hero.dataset.progress = String(value);
+      if (value > last) {
+        actor.classList.remove("is-running", "is-firing");
+        void actor.offsetWidth;
+        actor.classList.add("is-running", "is-firing");
+      }
+      last = value;
+    };
+
+    render(last);
+    window.addEventListener("afk:progress", (event) => {
+      render(event.detail.progress);
+    });
+    window.setInterval(() => {
+      const current = Number(hero.dataset.progress ?? 0);
+      if (Number.isFinite(current) && current !== last) render(current);
+    }, 15000);
+  });
+</script>

@@ -1,0 +1,120 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Button from "@/components/ui/Button.astro";
+import HubTag from "@/components/content/HubTag.astro";
+import ForKeepsSocials from "@/components/sections/ForKeepsSocials.astro";
+import SupportNote from "@/components/content/SupportNote.astro";
+import { pricingConfig } from "@/config/pricing";
+import { homeCopy, type SiteLocale } from "@/i18n/dictionaries";
+
+interface Props {
+  locale: SiteLocale;
+}
+
+const { locale } = Astro.props;
+const copy = homeCopy[locale];
+---
+
+<Layout
+  lang={locale}
+  title={copy.title}
+  description={copy.description}
+  localizedHome
+>
+  <main>
+    <section class="site-container py-5 md:py-7">
+      <div class="grid items-center gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+        <div>
+          <div class="flex flex-wrap gap-2">
+            <HubTag kind="learn" />
+            <HubTag kind="build" />
+            <HubTag kind="keep" />
+          </div>
+          <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-primary">
+            {copy.eyebrow}
+          </p>
+          <h1 class="mt-2 font-brand text-4xl leading-tight text-neutral-900 dark:text-white md:text-6xl">
+            {copy.headline}
+            <span class="block text-primary">{copy.headlineAccent}</span>
+          </h1>
+          <p class="mt-3 max-w-2xl text-base leading-7 text-neutral-700 dark:text-neutral-200">
+            {copy.intro}
+          </p>
+          <p class="mt-2 max-w-2xl text-sm leading-6 text-neutral-600 dark:text-neutral-300">
+            {copy.mission}
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <Button
+              url={pricingConfig.links.newsletter}
+              type="fill"
+              size="sm"
+              event="localizedJoinMailingList"
+            >
+              {copy.join}
+            </Button>
+            <Button
+              url="/assessment"
+              type="outline"
+              size="sm"
+              event="localizedAssessment"
+            >
+              {copy.assessment}
+            </Button>
+            <Button
+              url="/courses"
+              type="outline"
+              size="sm"
+              event="localizedBrowseCourses"
+            >
+              {copy.courses}
+            </Button>
+          </div>
+          <a
+            href="/enter-the-dungeon"
+            class="mt-3 inline-flex text-sm font-semibold text-primary underline underline-offset-4"
+          >
+            {copy.openToAll}
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="site-container py-4 md:py-6">
+      <div class="mx-auto max-w-4xl rounded-2xl border border-primary/15 bg-white/80 p-5 dark:bg-bg-secondary-dark md:p-7">
+        <h2 class="font-brand text-2xl text-neutral-900 dark:text-white md:text-3xl">
+          {copy.openSourceTitle}
+        </h2>
+        <p class="mt-2 max-w-3xl leading-7 text-neutral-700 dark:text-neutral-200">
+          {copy.openSourceBody}
+        </p>
+      </div>
+    </section>
+
+    <section class="site-container py-4 md:py-6" aria-labelledby="localized-pricing">
+      <h2
+        id="localized-pricing"
+        class="font-brand text-2xl text-neutral-900 dark:text-white md:text-3xl"
+      >
+        {copy.pricingTitle}
+      </h2>
+      <div class="mt-4 grid gap-3 md:grid-cols-3">
+        {[copy.free, copy.membership, copy.paidCourses].map((item) => (
+          <article class="rounded-xl border border-primary/15 bg-white/80 p-4 text-sm leading-6 text-neutral-700 dark:bg-bg-secondary-dark dark:text-neutral-200">
+            {item}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="site-container py-4 md:py-6" aria-labelledby="localized-socials">
+      <h2
+        id="localized-socials"
+        class="mb-4 font-brand text-2xl text-neutral-900 dark:text-white"
+      >
+        For Keeps
+      </h2>
+      <ForKeepsSocials />
+      <SupportNote />
+    </section>
+  </main>
+</Layout>

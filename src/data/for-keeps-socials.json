@@ -100,11 +100,11 @@
   },
   {
     "name": "Discord",
-    "url": "https://discord.com/users/1563002896575107224",
+    "url": "https://discord.gg/KmsPh5h5Fk",
     "icon": "discord",
-    "domain": "discord.com",
-    "order": 5,
-    "priority": false,
-    "public": false
+    "domain": "discord.gg",
+    "order": 2,
+    "priority": true,
+    "public": true
   }
 ]

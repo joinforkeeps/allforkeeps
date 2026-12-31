@@ -4,10 +4,11 @@ interface Props {
   title?: string | undefined;
   keywords?: string | undefined;
   description?: string | undefined;
+  noindex?: boolean | undefined;
 }
-const { title, description, keywords } = Astro.props;
+const { title, description, keywords, noindex } = Astro.props;
 ---
-<Layout title={title} description={description} keywords={keywords}>
+<Layout title={title} description={description} keywords={keywords} noindex={noindex}>
   <main class="site-container py-6">
     <slot />
   </main>

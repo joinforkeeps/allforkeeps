@@ -1,45 +1,238 @@
 ---
-const isSpanish = Astro.url.pathname.startsWith("/es/");
+import { supportedLocales, type SiteLocale } from "@/i18n/dictionaries";
+import { localizedPath } from "@/i18n/routing";
+
+const currentLocale =
+  supportedLocales.find((locale) => locale === Astro.currentLocale) ?? "en-GB";
+const abbreviations: Record<SiteLocale, string> = {
+  "en-GB": "EN-UK",
+  "en-US": "EN-US",
+  "es-MX": "ES-MEX",
+  "es-ES": "ES-ES",
+  fr: "FR",
+  "fr-CA": "FR-CAN",
+};
+const labelsByPageLocale: Record<SiteLocale, Record<SiteLocale, string>> = {
+  "en-GB": {
+    "en-GB": "English (UK)",
+    "en-US": "English (US)",
+    "es-MX": "Spanish (MEX)",
+    "es-ES": "Spanish (ES)",
+    fr: "French (FR)",
+    "fr-CA": "French (CAN)",
+  },
+  "en-US": {
+    "en-GB": "English (UK)",
+    "en-US": "English (US)",
+    "es-MX": "Spanish (MEX)",
+    "es-ES": "Spanish (ES)",
+    fr: "French (FR)",
+    "fr-CA": "French (CAN)",
+  },
+  "es-MX": {
+    "en-GB": "Inglés (UK)",
+    "en-US": "Inglés (US)",
+    "es-MX": "Español (MEX)",
+    "es-ES": "Español (ES)",
+    fr: "Francés (FR)",
+    "fr-CA": "Francés (CAN)",
+  },
+  "es-ES": {
+    "en-GB": "Inglés (UK)",
+    "en-US": "Inglés (US)",
+    "es-MX": "Español (MEX)",
+    "es-ES": "Español (ES)",
+    fr: "Francés (FR)",
+    "fr-CA": "Francés (CAN)",
+  },
+  fr: {
+    "en-GB": "Anglais (UK)",
+    "en-US": "Anglais (US)",
+    "es-MX": "Espagnol (MEX)",
+    "es-ES": "Espagnol (ES)",
+    fr: "Français (FR)",
+    "fr-CA": "Français (CAN)",
+  },
+  "fr-CA": {
+    "en-GB": "Anglais (UK)",
+    "en-US": "Anglais (US)",
+    "es-MX": "Espagnol (MEX)",
+    "es-ES": "Espagnol (ES)",
+    fr: "Français (FR)",
+    "fr-CA": "Français (CAN)",
+  },
+};
+const choices = supportedLocales.map((locale) => ({
+  locale,
+  label: labelsByPageLocale[currentLocale][locale],
+}));
+const currentAbbreviation = abbreviations[currentLocale];
+const pickerLabel = currentLocale.startsWith("es-")
+  ? "Elegir idioma"
+  : currentLocale.startsWith("fr")
+    ? "Choisir la langue"
+    : "Choose language";
 ---
 
-<select
-  aria-label="Choose language"
-  title={isSpanish ? "Español de México" : "English"}
+<details
   class="fk-language-picker"
   data-language-picker
+  data-current-locale={currentLocale}
 >
-  <option value="/" selected={!isSpanish}>ENG</option>
-  <option value="/es/" selected={isSpanish}>ESP</option>
-</select>
+  <summary class="fk-language-trigger" aria-label={pickerLabel} title={pickerLabel}>
+    <span>{currentAbbreviation}</span>
+    <svg
+      aria-hidden="true"
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="m6 9 6 6 6-6"></path>
+    </svg>
+  </summary>
+  <div class="fk-language-options" role="menu" aria-label={pickerLabel}>
+    {choices.map(({ locale, label }) => (
+      <a
+        href={localizedPath(Astro.url.pathname, locale)}
+        lang={locale}
+        hreflang={locale}
+        role="menuitem"
+        data-locale={locale}
+        aria-current={currentLocale === locale ? "page" : undefined}
+      >
+        {label}
+      </a>
+    ))}
+  </div>
+</details>
 
 <script>
+  declare global {
+    interface Window {
+      umami?: {
+        track: (event: string, data?: Record<string, string>) => void;
+      };
+    }
+  }
+
+  const supportedLocaleCodes = new Set([
+    "en-GB",
+    "en-US",
+    "es-MX",
+    "es-ES",
+    "fr",
+    "fr-CA",
+  ]);
+  const preferenceKey = "for-keeps-locale";
+
   document
-    .querySelectorAll<HTMLSelectElement>("[data-language-picker]")
+    .querySelectorAll<HTMLDetailsElement>("[data-language-picker]")
     .forEach((picker) => {
-      picker.addEventListener("change", () => {
-        window.location.assign(picker.value);
-      });
+      const currentLocale = picker.dataset.currentLocale ?? "en-GB";
+
+      picker
+        .querySelectorAll<HTMLAnchorElement>("[data-locale]")
+        .forEach((link) => {
+          link.addEventListener("click", () => {
+            const nextLocale = link.dataset.locale;
+            if (!nextLocale || !supportedLocaleCodes.has(nextLocale)) {
+              console.error("The selected language route is not available.");
+              return;
+            }
+
+            try {
+              window.localStorage.setItem(preferenceKey, nextLocale);
+            } catch (error) {
+              console.error("Could not save the language preference.", error);
+            }
+            window.umami?.track("languageChange", {
+              fromLocale: currentLocale,
+              toLocale: nextLocale,
+            });
+          });
+        });
     });
 </script>
 
 <style>
   .fk-language-picker {
+    position: relative;
+    z-index: 60;
+    flex-shrink: 0;
+  }
+  .fk-language-trigger {
+    display: inline-flex;
     height: 2.25rem;
-    min-width: 3.5rem;
-    padding: 0 0.45rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
     border: 1px solid rgb(45 109 195 / 20%);
     border-radius: 999px;
+    padding: 0 0.55rem;
     background: linear-gradient(to bottom, #fff, #edf1fa);
     color: #2c3542;
-    font: 650 0.7rem var(--font-sans);
+    font: 650 0.68rem var(--font-sans);
+    letter-spacing: 0.015em;
     cursor: pointer;
+    list-style: none;
+    white-space: nowrap;
   }
-  :global(html.dark) .fk-language-picker {
+  .fk-language-trigger::-webkit-details-marker {
+    display: none;
+  }
+  :global(html.dark) .fk-language-trigger {
     border-color: #4b6471;
     background: linear-gradient(to bottom, #243940, #102d33);
     color: #effffc;
   }
-  .fk-language-picker:focus-visible {
+  .fk-language-options {
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    right: 0;
+    display: grid;
+    width: max-content;
+    max-width: min(15rem, calc(100vw - 1.5rem));
+    gap: 0.15rem;
+    border: 1px solid rgb(45 109 195 / 20%);
+    border-radius: 0.85rem;
+    padding: 0.35rem;
+    background: rgb(255 255 255 / 97%);
+    box-shadow: 0 12px 28px rgb(15 35 58 / 16%);
+  }
+  :global(html.dark) .fk-language-options {
+    border-color: rgb(148 163 184 / 25%);
+    background: rgb(18 32 48 / 97%);
+  }
+  .fk-language-options a {
+    border-radius: 0.55rem;
+    padding: 0.55rem 0.7rem;
+    color: #334155;
+    font: 600 0.8rem var(--font-sans);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  :global(html.dark) .fk-language-options a {
+    color: #e2e8f0;
+  }
+  .fk-language-options a:hover,
+  .fk-language-options a:focus-visible,
+  .fk-language-options a[aria-current="page"] {
+    outline: none;
+    background: rgb(45 109 195 / 9%);
+    color: var(--color-primary-strong);
+  }
+  :global(html.dark) .fk-language-options a:hover,
+  :global(html.dark) .fk-language-options a:focus-visible,
+  :global(html.dark) .fk-language-options a[aria-current="page"] {
+    background: rgb(143 185 255 / 12%);
+    color: #a9cbff;
+  }
+  .fk-language-trigger:focus-visible {
     outline: 2px solid var(--color-primary-strong);
     outline-offset: 2px;
   }

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 280" role="img" aria-labelledby="title description">
+  <title id="title">Tavern mug</title>
+  <desc id="description">An original illustration of a teal mug filled with amber drink.</desc>
+  <defs>
+    <linearGradient id="mug" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#36b6a4"/>
+      <stop offset="1" stop-color="#075b5b"/>
+    </linearGradient>
+    <linearGradient id="drink" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#ffd46a"/>
+      <stop offset="1" stop-color="#e98a32"/>
+    </linearGradient>
+  </defs>
+  <path d="M92 44c-20-20 8-29-2-42m69 42c-20-20 8-29-2-42m68 42c-20-20 8-29-2-42" fill="none" stroke="#83d9cd" stroke-linecap="round" stroke-width="8"/>
+  <path d="M66 74h161v132c0 26-21 47-47 47h-67c-26 0-47-21-47-47z" fill="url(#mug)" stroke="#d7f4ed" stroke-linejoin="round" stroke-width="8"/>
+  <path d="M227 104h22c24 0 43 19 43 43s-19 43-43 43h-22" fill="none" stroke="#d7f4ed" stroke-linecap="round" stroke-width="17"/>
+  <path d="M71 90h151v20H71z" fill="url(#drink)"/>
+  <path d="M89 127v80m27-80v80m27-80v80m27-80v80" fill="none" stroke="#b6eee3" stroke-linecap="round" stroke-width="6" opacity=".58"/>
+  <path d="M49 260h221" fill="none" stroke="#d7f4ed" stroke-linecap="round" stroke-width="8" opacity=".7"/>
+</svg>

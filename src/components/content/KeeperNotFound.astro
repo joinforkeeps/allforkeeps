@@ -1,0 +1,71 @@
+---
+import Button from "@/components/ui/Button.astro";
+import PageLayout from "@/layouts/PageLayout.astro";
+
+interface Props {
+  notLive?: boolean;
+}
+
+const { notLive = false } = Astro.props;
+const quotes = [
+  "That control scheme is a mystery. Click the logo, little one",
+  "A mimic copied this doorway. Check the grimoire before the course timer runs out",
+  "This corridor is not on the map. Head back to the last safe room",
+  "The mimic stole the key. Keeper says to follow the logo",
+  "That quest ended before the next chapter. Return to the entrance and choose another",
+  "The page slipped through a portal. The logo still knows the way home",
+];
+---
+
+<PageLayout
+  title={notLive ? "The mimic got this page" : "Page not found"}
+  description="Keeper lost this page in the dungeon. Choose a safe path back."
+  noindex={notLive}
+>
+  <section class="site-container py-6 md:py-10">
+    <div class="mx-auto grid max-w-5xl items-center gap-6 lg:grid-cols-2">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+          Keeper's field note
+        </p>
+        <h1 class="mt-3 font-brand text-4xl leading-tight text-neutral-900 dark:text-white md:text-5xl">
+          {notLive ? "The mimic got this page" : "This page is not here"}
+        </h1>
+        <p class="mt-4 max-w-xl text-base leading-7 text-neutral-600 dark:text-neutral-300">
+          <span data-keeper-quote data-quotes={JSON.stringify(quotes)}>
+            {quotes[0]}
+          </span>
+          <span class="sr-only"> Keeper</span>
+        </p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <Button url="/" type="fill">Back to the home page</Button>
+          <Button url="/enter-the-dungeon">Enter the Dungeon</Button>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-primary/20 bg-[#10243b] p-5 text-[#d9e8ff] shadow-xl">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#8fb9ff]">
+          Dungeon map
+        </p>
+        <p class="mt-4 font-mono text-sm leading-7">
+          Current path: <span data-missing-path>/unknown-route</span><br />
+          Keeper: ready<br />
+          Next step: follow the logo
+        </p>
+      </div>
+    </div>
+  </section>
+</PageLayout>
+
+<script>
+  const quote = document.querySelector<HTMLElement>("[data-keeper-quote]");
+  const path = document.querySelector("[data-missing-path]");
+
+  if (quote) {
+    const quotes = JSON.parse(quote.dataset.quotes || "[]") as string[];
+    const index = Math.floor(Math.random() * quotes.length);
+    quote.textContent = quotes[index];
+  }
+  if (path) {
+    path.textContent = window.location.pathname;
+  }
+</script>
